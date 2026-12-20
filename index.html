@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#efe9df">
 <title>Дневник одержимости целью</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,7 +96,7 @@ input[type=text],input[type=number],textarea{width:100%;padding:12px 14px;backgr
 input:focus,textarea:focus{border-color:var(--accent)}
 input::placeholder,textarea::placeholder{color:var(--muted);font-style:italic}
 textarea{line-height:1.5;resize:vertical}
-input[type=number]{font-family:var(--ui);font-size:.95rem}
+input[type=number]{font-family:var(--ui);font-size:1.05rem}
 ::selection{background:var(--accent);color:#fff}
 .mini{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid transparent;background:none;border-top:0;border-left:0;border-right:0;padding:0 0 2px;cursor:pointer}
 .mini:hover{color:var(--accent);border-color:var(--accent)}
@@ -226,10 +226,10 @@ details.acc summary span{color:var(--ink)}
   --txt-top:15%; --txt-left:8%; --txt-right:8%; --txt-bottom:12%}   /* ← отступы текста: меняй цифры здесь */
 .sheet{position:absolute;inset:0;background:#efe9df var(--burnfirst) center/100% 100% no-repeat;overflow:hidden;transition:opacity .25s}
 .sheet textarea{position:absolute;left:var(--txt-left);right:var(--txt-right);top:var(--txt-top);bottom:var(--txt-bottom);width:auto;height:auto;background:transparent;border:0;color:#1d1a1d;
-  padding:0;font-family:var(--ui);font-size:clamp(.82rem,1.5vw,1.04rem);line-height:1.5;outline:none;resize:none}
+  padding:0;font-family:var(--ui);font-size:1.04rem;line-height:1.5;outline:none;resize:none}
 .sheet textarea::placeholder{color:#9a8f80;font-style:italic}
 .burnvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .25s;background:#efe9df}
-.burntext{position:absolute;left:var(--txt-left);right:var(--txt-right);top:var(--txt-top);bottom:var(--txt-bottom);color:#1d1a1d;font-family:var(--ui);font-size:clamp(.82rem,1.5vw,1.04rem);
+.burntext{position:absolute;left:var(--txt-left);right:var(--txt-right);top:var(--txt-top);bottom:var(--txt-bottom);color:#1d1a1d;font-family:var(--ui);font-size:1.04rem;
   line-height:1.5;white-space:pre-wrap;overflow:hidden;opacity:0;pointer-events:none}
 .urnbox.burning .burnvid{opacity:1}
 .urnbox.burning .sheet{opacity:0;pointer-events:none}
@@ -349,6 +349,32 @@ details.acc summary{justify-content:flex-start;gap:9px}
 details.acc summary::after{margin-left:auto}
 /* ---- v8: прокручивающийся фон со второй главы ---- */
 .story-bg{position:absolute;left:0;width:100%;z-index:-1;background:var(--story) center top/100% auto repeat-y;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 170px);mask-image:linear-gradient(to bottom,transparent 0,#000 170px)}
+
+/* ---- v9: мобильная/iPad адаптация + фиксированный масштаб ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
+body{-webkit-tap-highlight-color:transparent}
+.hero{min-height:min(560px,100svh)}
+.plusmenu{max-width:calc(100vw - 32px)}
+@media(max-width:1200px){.hero-card{top:120px}}
+@media(max-width:1024px){.hero-card{top:70px}}
+@media(max-height:520px){
+  .hero{min-height:100svh}
+  .hero-card{top:0;padding:16px 22px}
+  .hero-card h1{font-size:1.9rem}
+  .hc-meta{margin-top:10px;padding-top:8px}
+}
+@media(max-width:640px){
+  .hero-card{top:-40px;padding:34px 22px}
+  .hero-card h1{font-size:2.15rem}
+  .wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  .hero{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+@media(pointer:coarse){
+  .tab{padding:11px 14px}
+  .tab .tx{padding:7px 9px;margin:-7px -7px -7px 0}
+  .x,.grow .x,.erow .x,.tlist .x,.wishes li .x,.ach .x{padding:6px 8px}
+  input[type=checkbox]{width:1.05em;height:1.05em}
+}
 </style>
 </head>
 <body>
@@ -1571,6 +1597,16 @@ document.addEventListener('keydown',e=>{
 
 /* --- запуск --- */
 renderAll();
+
+/* --- фиксированный масштаб: запрет зума пальцами --- */
+(function(){
+  const stop=e=>{ if(e.cancelable) e.preventDefault(); };
+  ['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n, stop, {passive:false}));
+  document.addEventListener('touchstart', e=>{ if(e.touches && e.touches.length>1) stop(e); }, {passive:false});
+  document.addEventListener('touchmove', e=>{ if(e.touches && e.touches.length>1) stop(e); }, {passive:false});
+  document.addEventListener('dblclick', stop, {passive:false});
+  window.addEventListener('wheel', e=>{ if(e.ctrlKey) stop(e); }, {passive:false});
+})();
 </script>
 </body>
 </html>
